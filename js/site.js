@@ -1,14 +1,14 @@
-// Логотип, леттеринг, конфеты, окно с названием и запуск игр.
+// Логотип, конфеты, окно с названием и запуск игр.
 (function(){
 var $=function(id){return document.getElementById(id)};
 var body=document.body,scene=window.GiftScene,tip=$('tip'),tipText=$('tipText'),tipCta=$('tipCta'),tipBtn=$('tipBtn');
 var candies=[].slice.call(document.querySelectorAll('.candy'));
 
-// коробка упала: сверху появляется логотип
-scene.onLanded=function(){$('logo').classList.add('in');$('pill').classList.add('in')};
+// коробка упала: сверху появляется логотип с колпаком и «Сладкий подарок»
+scene.onLanded=function(){$('logo').classList.add('in')};
 scene.onFail=function(){$('load').textContent='Не получилось загрузить 3D-сцену. Обновите страницу.'};
 
-// прокрутка дошла до конца: леттеринг и конфеты; при возврате назад они прячутся
+// прокрутка дошла до конца: конфеты вылетают; при возврате назад прячутся
 var open=false;
 (function tick(){
  requestAnimationFrame(tick);
@@ -43,7 +43,6 @@ candies.forEach(function(c){
  c.addEventListener('focus',function(){if(c.matches(':focus-visible'))showTip(c)});
  c.addEventListener('click',function(e){
   e.stopPropagation();
-  // на телефоне наведения нет: первое касание показывает название, второе запускает игру
   if(touched&&active!==c){showTip(c);return}
   openGame(c);
  });
@@ -68,7 +67,7 @@ function openGame(c){
  app.setAttribute('aria-label',c.dataset.title);app.setAttribute('aria-hidden','false');
  from=c;hideTip(true);body.classList.add('modal-open');
  app.offsetWidth;app.classList.add('on');
- clearTimeout(pauseTimer);pauseTimer=setTimeout(function(){scene.setPaused(true)},800); // 3D не тратит ресурсы под игрой
+ clearTimeout(pauseTimer);pauseTimer=setTimeout(function(){scene.setPaused(true)},800);
 }
 function closeGame(){
  if(!app.classList.contains('on'))return;
@@ -79,6 +78,25 @@ function closeGame(){
 }
 closeBtn.addEventListener('click',function(e){e.stopPropagation();closeGame()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(app.classList.contains('on'))closeGame();else hideTip(true)}});
-// Esc внутри игры приходит сообщением из её окна
 addEventListener('message',function(e){if(frame&&e.source===frame.contentWindow&&e.data==='gift:close')closeGame()});
+// ---------- переключатель Утро / Вечер ----------
+var ts=$('themeSwitch');
+if(ts){
+ var tsBtns=[].slice.call(ts.querySelectorAll('.ts-btn'));
+ function setMode(mode){
+  var isNight=mode==='night';
+  body.classList.toggle('night',isNight);
+  if(scene&&scene.setNight)scene.setNight(isNight);
+  tsBtns.forEach(function(b){
+   var on=b.dataset.mode===mode;
+   b.classList.toggle('on',on);
+   b.setAttribute('aria-pressed',on?'true':'false');
+  });
+ }
+ tsBtns.forEach(function(b){
+  b.addEventListener('click',function(e){e.stopPropagation();setMode(b.dataset.mode)});
+ });
+}
+
+
 })();
