@@ -1,0 +1,74 @@
+*{box-sizing:border-box}
+html,body{position:fixed;inset:0;margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;
+ font-family:Inter,"Helvetica Neue",Arial,system-ui,sans-serif;color:#1e1e1e;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(#fff 0,#fbfeff 12%,#f0fcff 39%,#e6f9ff 65%,#e3f9ff 100%)}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none;opacity:0;transition:opacity .7s ease}
+.scene-ready canvas#gl{opacity:1}
+.load{position:fixed;inset:0;z-index:1;display:grid;place-items:center;color:#7d8b99;font-size:15px;transition:opacity .3s}
+.scene-ready .load{opacity:0}
+
+/* рамка макета: 1920×1080 (или 900×1600 на телефоне), внутри всё в пикселях эталона */
+.frame{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.back{z-index:0}.front{z-index:2}
+.logo{position:absolute;opacity:0;transform:translateY(-34px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.8,.2,1)}
+.logo.in{opacity:1;transform:none}
+.logo-svg{display:block;width:100%;height:auto;overflow:visible}
+.hat{transform-box:view-box;transform-origin:36px 50px;animation:hat 2.4s ease-in-out infinite alternate}
+@keyframes hat{from{transform:rotate(-8deg)}to{transform:rotate(7deg)}}
+.pill{position:fixed;z-index:3;right:calc(27px*var(--k) + env(safe-area-inset-right));bottom:calc(25px*var(--k) + env(safe-area-inset-bottom));width:calc(162px*var(--k));
+ opacity:0;transform:translateY(8px);transition:opacity .8s ease .25s,transform .8s ease .25s;pointer-events:none}
+.pill.in{opacity:1;transform:none}
+.pill-svg{display:block;width:100%;height:auto}
+
+.lettering{position:absolute;inset:0}
+.word{position:absolute;display:block;overflow:visible;opacity:0;transform:translateY(70px) scale(.94);transform-origin:50% 100%;
+ transition:opacity .28s ease,transform .32s ease}
+.word path{fill:#ff000d}
+.open .word{opacity:1;transform:none;transition:opacity .5s ease,transform .95s cubic-bezier(.2,1.25,.35,1)}
+.open #word2{transition-delay:.09s}
+
+/* конфеты вылетают из коробки и мягко парят */
+.candy{position:absolute;opacity:0;visibility:hidden;transform:translate(var(--dx),var(--dy)) scale(.25) rotate(var(--spin,-24deg));
+ transition:transform .4s cubic-bezier(.5,0,.8,.4),opacity .25s ease .1s,visibility 0s linear .42s}
+.open .candy{opacity:1;visibility:visible;transform:none;pointer-events:auto;
+ transition:transform 1.15s cubic-bezier(.2,1.12,.3,1),opacity .3s ease,visibility 0s;transition-delay:calc(.12s + var(--i)*65ms)}
+.candy:focus{outline:none}
+.candy:focus-visible img{outline:3px solid #1e1e1e;outline-offset:6px;border-radius:14px}
+.bob,.sway{display:block;width:100%;height:100%;will-change:transform}
+.bob{animation:bob var(--ty) ease-in-out var(--dl) infinite alternate}
+.sway{animation:sway var(--tr) ease-in-out var(--dl) infinite alternate}
+@keyframes bob{from{transform:translateY(var(--fy))}to{transform:translateY(calc(var(--fy)*-1))}}
+@keyframes sway{from{transform:translateX(calc(var(--fx)*-1)) rotate(calc(var(--r)*-1))}to{transform:translateX(var(--fx)) rotate(var(--r))}}
+.candy img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.candy.on img{transform:scale(1.08)}
+.candy.on .bob,.candy.on .sway,.modal-open .bob,.modal-open .sway,.modal-open .hat{animation-play-state:paused}
+
+/* окно с названием */
+.tip{position:fixed;z-index:5;left:0;top:0;width:calc(303px*var(--tk));padding:calc(22px*var(--tk)) calc(17px*var(--tk)) calc(19px*var(--tk));
+ border-radius:calc(42px*var(--tk));background:#eff4f6;pointer-events:none;visibility:hidden;opacity:0;transform:translateY(10px) scale(.95);transform-origin:50% 100%;
+ transition:opacity .2s ease,transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s;box-shadow:0 18px 40px rgba(30,40,70,.09)}
+.tip.below{transform-origin:50% 0}
+.tip.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+.tip p{margin:0 calc(3px*var(--tk)) calc(24px*var(--tk));font-size:calc(24px*var(--tk));line-height:1.22;letter-spacing:-.02em;text-wrap:balance}
+.tip button{display:flex;align-items:center;justify-content:center;gap:calc(13px*var(--tk));width:100%;height:calc(62px*var(--tk));padding:0 calc(10px*var(--tk));
+ border-radius:calc(26px*var(--tk));background:#fff700;font-size:calc(23.5px*var(--tk));letter-spacing:-.02em;white-space:nowrap;transition:background-color .2s ease}
+.tip button:hover{background:#eee500}
+.tip button:focus-visible{outline:2px solid #1e1e1e;outline-offset:2px}
+.tip button img{width:calc(46px*var(--tk));height:calc(46px*var(--tk));display:block}
+
+/* игра на весь экран, раскрывается из конфеты */
+.app{position:fixed;inset:0;z-index:10;visibility:hidden;background:#fff;clip-path:circle(0 at var(--cx,50%) var(--cy,50%));
+ transition:clip-path .5s cubic-bezier(.6,0,.3,1),visibility 0s linear .5s}
+.app.on{visibility:visible;clip-path:circle(150vmax at var(--cx,50%) var(--cy,50%));transition:clip-path .75s cubic-bezier(.45,0,.2,1),visibility 0s}
+.app iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:block;opacity:0;transition:opacity .25s ease}
+.app iframe.ready{opacity:1}
+.app-load{position:absolute;inset:0;display:grid;place-items:center;color:#8a8f99;font-size:15px}
+.app-close{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));z-index:2;width:44px;height:44px;border-radius:50%;
+ display:grid;place-items:center;background:#000;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85);transition:transform .2s ease}
+.app-close:hover{transform:scale(1.08)}
+.app-close:active{transform:scale(.94)}
+.app-close:focus-visible{outline:3px solid #000;outline-offset:4px}
+.app-close svg{width:18px;height:18px}
+
+@media (prefers-reduced-motion:reduce){.hat,.bob,.sway{animation:none}.word,.candy,.open .word,.open .candy,.app,.app.on{transition-duration:.01s;transition-delay:0s}}
